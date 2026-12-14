@@ -13,7 +13,7 @@ class AuthScreen extends Component {
     const { history, intl } = this.props;
 
     return (
-      <div className="AuthScreen__content">
+      <div className="AuthScreen__content ControleTotalAuth">
         <WelcomeScreen
           heading={intl.formatMessage(messages.heading)}
           text={intl.formatMessage(messages.text)}

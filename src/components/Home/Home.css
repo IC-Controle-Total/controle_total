@@ -20,7 +20,13 @@
 
 .home-button-group {
   display: flex;
-  gap: 200px;
+  width: min(100%, 1180px);
+  box-sizing: border-box;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(18px, 4vw, 64px);
+  padding: 0 24px;
 }
 
 .home-button {
@@ -34,7 +40,7 @@
 }
 
 .home-settings-button {
-  position: absolute !important;
+  position: fixed !important;
   top: 30px !important;
   left: 30px !important;
   background-color: #00bcd4 !important;
@@ -51,6 +57,51 @@
   background-color: #0097a7 !important;
 }
 
+.home-offline-button {
+  position: fixed !important;
+  top: 30px !important;
+  right: 30px !important;
+  z-index: 10 !important;
+  max-width: min(360px, calc(50vw - 60px));
+  min-height: 60px;
+  padding: 12px 22px !important;
+  background-color: #126d78 !important;
+  color: white !important;
+  border-radius: 50px !important;
+  font-size: 1.1rem !important;
+  line-height: 1.25 !important;
+  text-transform: none !important;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1) !important;
+}
+
+.home-offline-button:hover {
+  background-color: #0d5963 !important;
+}
+
+.home-offline-button.Mui-disabled {
+  color: rgba(255, 255, 255, 0.82) !important;
+  background-color: #789a9e !important;
+}
+
+.home-offline-feedback {
+  position: fixed;
+  top: 104px;
+  right: 30px;
+  z-index: 9;
+  box-sizing: border-box;
+  width: min(340px, calc(50vw - 40px));
+  padding: 10px 14px;
+  color: #164550;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(26, 123, 139, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 5px 16px rgba(21, 71, 85, 0.08);
+  font-family: Arial, sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
 @media (max-width: 768px) {
   .home-title {
     font-size: 3rem;
@@ -60,9 +111,10 @@
 
   .home-button-group {
     flex-direction: column;
-    gap: 30px;
+    gap: 18px;
     width: 100%;
     align-items: center;
+    padding: 0 16px;
   }
 
   .home-button {
@@ -70,11 +122,58 @@
     max-width: 320px;
     padding: 12px 30px !important;
   }
+
+  .home-settings-button {
+    top: 16px !important;
+    left: 16px !important;
+    padding: 10px 14px !important;
+    font-size: 0.95rem !important;
+  }
+
+  .home-offline-button {
+    top: 16px !important;
+    right: 16px !important;
+    max-width: calc(50vw - 24px);
+    min-height: 44px;
+    padding: 9px 12px !important;
+    font-size: 0.88rem !important;
+  }
+
+  .home-offline-feedback {
+    top: 70px;
+    right: 16px;
+    width: min(320px, calc(100vw - 32px));
+    font-size: 0.82rem;
+  }
 }
 
 @media (max-width: 480px) {
   .home-title {
     font-size: 2.2rem;
     margin-bottom: 2rem;
+  }
+
+  .home-settings-button {
+    top: 12px !important;
+    left: 12px !important;
+    padding: 8px 10px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .home-offline-button {
+    top: 12px !important;
+    right: 12px !important;
+    max-width: calc(50vw - 20px);
+    min-height: 40px;
+    padding: 7px 9px !important;
+    font-size: 0.75rem !important;
+  }
+
+  .home-offline-feedback {
+    top: 60px;
+    right: 12px;
+    width: min(290px, calc(100vw - 24px));
+    padding: 8px 10px;
+    font-size: 0.78rem;
   }
 }

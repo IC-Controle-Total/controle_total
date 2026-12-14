@@ -23,6 +23,7 @@ import {
 } from '../../Board/Board.actions';
 import { disableTour } from '../../App/App.actions';
 import messages from './CommunicatorDialog.messages';
+import { hasLegacyCboardAccount } from '../../../helpers';
 
 const BOARDS_PAGE_LIMIT = 10;
 const INITIAL_STATE = {
@@ -149,17 +150,28 @@ class CommunicatorDialogContainer extends React.Component {
         break;
       case TAB_INDEXES.MY_BOARDS:
         let myBoardsResponse = INITIAL_STATE;
-        try {
-          myBoardsResponse = await API.getMyBoards({
-            limit: BOARDS_PAGE_LIMIT,
-            page,
-            search
-          });
-        } catch (err) {
+        if (hasLegacyCboardAccount(this.props.userData)) {
+          try {
+            myBoardsResponse = await API.getMyBoards({
+              limit: BOARDS_PAGE_LIMIT,
+              page,
+              search
+            });
+          } catch (err) {
+            myBoardsResponse = findBoards(
+              this.props.availableBoards,
+              {
+                email: this.props.userData.email,
+                hidden: false
+              },
+              page,
+              search
+            );
+          }
+        } else {
           myBoardsResponse = findBoards(
             this.props.availableBoards,
             {
-              email: this.props.userData.email,
               hidden: false
             },
             page,
@@ -270,7 +282,7 @@ class CommunicatorDialogContainer extends React.Component {
         ? intl.formatMessage({ id: newBoard.nameKey })
         : intl.formatMessage(messages.noTitle);
     }
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       newBoard = {
         ...newBoard,
         author: userData.name,
@@ -291,7 +303,7 @@ class CommunicatorDialogContainer extends React.Component {
     this.updateBoardReferences(board, newBoard, records);
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       try {
         const boardId = await updateApiObjectsNoChild(newBoard, true);
         newBoard = {
@@ -422,7 +434,7 @@ class CommunicatorDialogContainer extends React.Component {
       updatedCommunicatorData
     );
 
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       try {
         await upsertApiCommunicator(upsertedCommunicator);
       } catch (err) {
@@ -449,7 +461,7 @@ class CommunicatorDialogContainer extends React.Component {
       : showNotification(intl.formatMessage(messages.boardUnpublished));
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       try {
         const boardResponse = await API.updateBoard(boardData);
         replaceBoard(boardData, boardResponse);
@@ -482,7 +494,7 @@ class CommunicatorDialogContainer extends React.Component {
       updatedCommunicatorData
     );
     try {
-      if ('name' in userData && 'email' in userData) {
+      if (hasLegacyCboardAccount(userData)) {
         await upsertApiCommunicator(upsertedCommunicator);
       }
     } catch (err) {
@@ -508,7 +520,7 @@ class CommunicatorDialogContainer extends React.Component {
     deleteBoard(board.id);
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       try {
         await deleteApiBoard(board.id);
       } catch (err) {}
@@ -524,7 +536,7 @@ class CommunicatorDialogContainer extends React.Component {
           filteredCommunicator
         );
 
-        if ('name' in userData && 'email' in userData) {
+        if (hasLegacyCboardAccount(userData)) {
           try {
             await upsertApiCommunicator(upsertedCommunicator);
           } catch (err) {
@@ -554,7 +566,7 @@ class CommunicatorDialogContainer extends React.Component {
     });
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       try {
         await updateApiBoard(board);
       } catch (err) {}

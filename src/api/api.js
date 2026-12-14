@@ -56,7 +56,8 @@ class API {
       error => {
         if (
           error.response?.status === 403 &&
-          error.config?.baseURL === BASE_URL
+          error.config?.baseURL === BASE_URL &&
+          getUserData()?.authProvider !== 'supabase'
         ) {
           if (isAndroid()) {
             window.FirebasePlugin.unregister();

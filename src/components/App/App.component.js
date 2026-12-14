@@ -4,9 +4,7 @@ import Helmet from 'react-helmet';
 import { Route, Switch, Redirect } from 'react-router-dom';
 import classNames from 'classnames';
 
-import Activate from '../Account/Activate';
 import ChangePassword from '../Account/ChangePassword';
-import OAuthLogin from '../Account/OAuthLogin';
 import AuthScreen, { RedirectIfLogged } from '../AuthScreen';
 import BoardContainer from '../Board';
 import PremiumRequiredModal from '../PremiumFeature/PremiumRequiredModal';
@@ -73,9 +71,7 @@ export class App extends Component {
           />
           <Route path="/settings" component={Settings} />
           <Route path="/analytics" component={Analytics} />
-          <Route path="/activate/:url" component={Activate} />
-          <Route path="/reset/:userid/:url" component={ChangePassword} />
-          <Route path="/login/:type/callback" component={OAuthLogin} />
+          <Route path="/reset-password" component={ChangePassword} />
           <Route path="/board/:id" component={BoardContainer} />
 
           {isDownloadingLang && (

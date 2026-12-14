@@ -85,5 +85,6 @@ export const USER_DATA_PROPERTIES = [
   'createdAt',
   'updatedAt',
   'authToken',
+  'authProvider',
   'isAdmin'
 ];

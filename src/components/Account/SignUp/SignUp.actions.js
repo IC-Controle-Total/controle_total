@@ -1,9 +1,9 @@
-import axios from 'axios';
-import get from 'lodash/fp/get';
+import { signUpWithEmail } from '../../../services/supabaseAuth';
 
-import { API_URL } from '../../../constants';
-
-export function signUp(formValues) {
-  const endpoint = `${API_URL}user`;
-  return axios.post(endpoint, formValues).then(get('data'));
+export async function signUp(formValues) {
+  const data = await signUpWithEmail(formValues);
+  return {
+    success: true,
+    needsEmailConfirmation: !data.session
+  };
 }

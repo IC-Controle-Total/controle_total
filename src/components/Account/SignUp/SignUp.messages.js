@@ -44,5 +44,13 @@ export default defineMessages({
   noConnection: {
     id: 'cboard.components.SignUp.noConnection',
     defaultMessage: 'Unable to connect to the server. Please try again later.'
+  },
+  accountCreated: {
+    id: 'cboard.components.SignUp.accountCreated',
+    defaultMessage: 'Your account was created. You can now sign in.'
+  },
+  checkEmail: {
+    id: 'cboard.components.SignUp.checkEmail',
+    defaultMessage: 'Check your email to confirm your account.'
   }
 });
