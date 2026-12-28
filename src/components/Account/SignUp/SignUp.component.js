@@ -92,7 +92,7 @@ function SignUp(props) {
         {signUpStatus && !signUpStatus.success && (
           <Formik
             onSubmit={handleSubmit}
-            validationSchema={validationSchema}
+            validationSchema={validationSchema(intl)}
             initialValues={values}
           >
             {({ errors, handleChange, handleSubmit }) => (

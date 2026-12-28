@@ -1,14 +1,19 @@
 import * as yup from 'yup';
+import validationMessages from '../Account.validation.messages';
 
-const validationSchema = yup.object().shape({
-  password: yup
-    .string()
-    .min(6, 'Password has to be longer than 6 characters!')
-    .required('New Password is required!'),
-  passwordRepeat: yup
-    .string()
-    .oneOf([yup.ref('password'), null], 'Passwords must match')
-    .required('Password repeat is required!')
-});
+const validationSchema = intl =>
+  yup.object().shape({
+    password: yup
+      .string()
+      .min(6, intl.formatMessage(validationMessages.passwordMinLength))
+      .required(intl.formatMessage(validationMessages.newPasswordRequired)),
+    passwordRepeat: yup
+      .string()
+      .oneOf(
+        [yup.ref('password'), null],
+        intl.formatMessage(validationMessages.passwordsDoNotMatch)
+      )
+      .required(intl.formatMessage(validationMessages.passwordRepeatRequired))
+  });
 
 export default validationSchema;

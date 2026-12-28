@@ -81,7 +81,7 @@ export function Login({
         <Formik
           initialValues={initialValues}
           onSubmit={handleSubmit}
-          validationSchema={validationSchema}
+          validationSchema={validationSchema(intl)}
         >
           {({ errors, handleChange, handleSubmit }) => (
             <form className="Login__form" onSubmit={handleSubmit}>

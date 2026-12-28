@@ -82,7 +82,7 @@ export function ResetPassword({ intl, isDialogOpen, onClose, forgot }) {
           <Formik
             initialValues={initialValues}
             onSubmit={handleSubmit}
-            validationSchema={validationSchema}
+            validationSchema={validationSchema(intl)}
           >
             {({ errors, handleChange, handleSubmit }) => (
               <form className="Forgot__form" onSubmit={handleSubmit}>
