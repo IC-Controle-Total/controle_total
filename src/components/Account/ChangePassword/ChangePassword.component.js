@@ -51,7 +51,14 @@ export class ChangePassword extends Component {
           history.replace('/login-signup');
         });
       })
-      .catch(err => this.setState({ storePasswordState: err }))
+      .catch(() =>
+        this.setState({
+          storePasswordState: {
+            success: false,
+            message: intl.formatMessage(messages.changePasswordError)
+          }
+        })
+      )
       .finally(() => this.setState({ isSending: false }));
   };
 
@@ -62,8 +69,12 @@ export class ChangePassword extends Component {
     const isButtonDisabled = isSending || !!storePasswordState.success;
 
     return (
-      <div className="ChangePassword">
-        <Dialog open={true} aria-labelledby="changePassword">
+      <div className="ControleTotalAuth ChangePassword">
+        <Dialog
+          open={true}
+          className="ControleTotalAuth__dialog ChangePassword__dialog"
+          aria-labelledby="changePassword"
+        >
           <DialogTitle id="changePassword">
             <FormattedMessage {...messages.changePassword} />
           </DialogTitle>
@@ -104,7 +115,7 @@ export class ChangePassword extends Component {
             {storePasswordState && !storePasswordState.success && (
               <Formik
                 onSubmit={this.handleSubmit}
-                validationSchema={validationSchema}
+                validationSchema={validationSchema(intl)}
               >
                 {({ errors, handleChange, handleSubmit }) => (
                   <form

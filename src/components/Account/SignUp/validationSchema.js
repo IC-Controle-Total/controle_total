@@ -1,22 +1,30 @@
 import * as yup from 'yup';
+import validationMessages from '../Account.validation.messages';
 
-const validationSchema = yup.object().shape({
-  password: yup
-    .string()
-    .required('Required')
-    .oneOf([yup.ref('passwordConfirm'), null], "Passwords don't match"),
-  passwordConfirm: yup
-    .string()
-    .required('Required')
-    .oneOf([yup.ref('password'), null], "Passwords don't match"),
-  name: yup.string().required('Required'),
-  email: yup
-    .string()
-    .email('Invalid email')
-    .required('Required'),
-  isTermsAccepted: yup
-    .bool()
-    .oneOf([true], 'Accept Terms and Policy is required')
-});
+const validationSchema = intl => {
+  const required = intl.formatMessage(validationMessages.required);
+  const passwordsDoNotMatch = intl.formatMessage(
+    validationMessages.passwordsDoNotMatch
+  );
+
+  return yup.object().shape({
+    password: yup
+      .string()
+      .required(required)
+      .oneOf([yup.ref('passwordConfirm'), null], passwordsDoNotMatch),
+    passwordConfirm: yup
+      .string()
+      .required(required)
+      .oneOf([yup.ref('password'), null], passwordsDoNotMatch),
+    name: yup.string().required(required),
+    email: yup
+      .string()
+      .email(intl.formatMessage(validationMessages.invalidEmail))
+      .required(required),
+    isTermsAccepted: yup
+      .bool()
+      .oneOf([true], intl.formatMessage(validationMessages.acceptTerms))
+  });
+};
 
 export default validationSchema;

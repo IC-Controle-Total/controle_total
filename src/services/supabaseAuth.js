@@ -1,5 +1,9 @@
 import { isSupabaseConfigured, supabase } from './supabase';
 
+const PUBLIC_APP_URL = 'https://controle-total-three.vercel.app';
+
+const getPublicAppUrl = path => new URL(path, `${PUBLIC_APP_URL}/`).toString();
+
 const requireSupabase = () => {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error(
@@ -24,7 +28,7 @@ export async function signUpWithEmail({ name, email, password }) {
     password,
     options: {
       data: { name },
-      emailRedirectTo: window.location.origin
+      emailRedirectTo: getPublicAppUrl('/')
     }
   });
   if (error) throw error;
@@ -33,7 +37,7 @@ export async function signUpWithEmail({ name, email, password }) {
 
 export async function requestPasswordReset(email) {
   const { error } = await requireSupabase().auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/reset-password`
+    redirectTo: getPublicAppUrl('/reset-password')
   });
   if (error) throw error;
   return { success: true };
