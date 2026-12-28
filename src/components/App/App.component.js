@@ -5,7 +5,7 @@ import { Route, Switch, Redirect } from 'react-router-dom';
 import classNames from 'classnames';
 
 import ChangePassword from '../Account/ChangePassword';
-import AuthScreen, { RedirectIfLogged } from '../AuthScreen';
+import AuthScreen, { PrivateRoute, RedirectIfLogged } from '../AuthScreen';
 import BoardContainer from '../Board';
 import PremiumRequiredModal from '../PremiumFeature/PremiumRequiredModal';
 import Notifications from '../Notifications';
@@ -69,10 +69,22 @@ export class App extends Component {
             path="/login-signup"
             to="/"
           />
-          <Route path="/settings" component={Settings} />
-          <Route path="/analytics" component={Analytics} />
+          <PrivateRoute
+            path="/settings"
+            component={Settings}
+            isLogged={isLogged}
+          />
+          <PrivateRoute
+            path="/analytics"
+            component={Analytics}
+            isLogged={isLogged}
+          />
           <Route path="/reset-password" component={ChangePassword} />
-          <Route path="/board/:id" component={BoardContainer} />
+          <PrivateRoute
+            path="/board/:id"
+            component={BoardContainer}
+            isLogged={isLogged}
+          />
 
           {isDownloadingLang && (
             <Route exact path={'/'}>
@@ -80,7 +92,7 @@ export class App extends Component {
             </Route>
           )}
 
-          <Route exact path="/" component={Home} />
+          <PrivateRoute exact path="/" component={Home} isLogged={isLogged} />
 
           <Route component={NotFound} />
         </Switch>
