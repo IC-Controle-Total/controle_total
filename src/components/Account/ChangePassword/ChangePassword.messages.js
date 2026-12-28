@@ -11,15 +11,15 @@ export default defineMessages({
   },
   send: {
     id: 'cboard.components.ChangePassword.send',
-    defaultMessage: 'Send'
+    defaultMessage: 'Save password'
   },
   changePassword: {
     id: 'cboard.components.ChangePassword.changePassword',
-    defaultMessage: 'Save your new password'
+    defaultMessage: 'Set a new password'
   },
   changePasswordText: {
     id: 'cboard.components.ChangePassword.changePasswordText',
-    defaultMessage: 'Enter two times your new password to access to Cboard.'
+    defaultMessage: 'Enter and confirm a new password for your account.'
   },
   changePasswordSuccess: {
     id: 'cboard.components.ChangePassword.changePasswordSuccess',
@@ -28,5 +28,9 @@ export default defineMessages({
   redirect: {
     id: 'cboard.components.ChangePassword.redirect',
     defaultMessage: 'Redirecting you to the login page...'
+  },
+  changePasswordError: {
+    id: 'cboard.components.ChangePassword.changePasswordError',
+    defaultMessage: 'We could not update your password. Please try again.'
   }
 });
