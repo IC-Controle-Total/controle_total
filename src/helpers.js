@@ -8,6 +8,12 @@ export const DEFAULT_BOARDS = {
 
 export const deepCopy = obj => JSON.parse(JSON.stringify(obj));
 
+export const isLoggedInUser = userData =>
+  Boolean(userData?.authProvider === 'supabase' || userData?.email);
+
+export const hasLegacyCboardAccount = userData =>
+  Boolean(userData?.email && userData.authProvider !== 'supabase');
+
 export const dataURLtoFile = (dataurl, filename, checkExtension = false) => {
   // https://stackoverflow.com/a/38936042
   const arr = dataurl.split(',');

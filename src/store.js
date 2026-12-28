@@ -3,11 +3,13 @@ import thunk from 'redux-thunk';
 import { persistStore } from 'redux-persist';
 import googleAnalytics from './analytics';
 import createReducer from './reducers';
+import createUserBoardSyncMiddleware from './services/userBoardSyncMiddleware';
 
 let store;
+let persistor;
 
 export default function configureStore(initialState = {}) {
-  const middlewares = [thunk, googleAnalytics];
+  const middlewares = [thunk, createUserBoardSyncMiddleware(), googleAnalytics];
   const enhancers = [applyMiddleware(...middlewares)];
 
   // If Redux DevTools Extension is installed use it, otherwise use Redux compose
@@ -25,9 +27,10 @@ export default function configureStore(initialState = {}) {
     composeEnhancers(...enhancers)
   );
 
-  const persistor = persistStore(store);
+  persistor = persistStore(store);
 
   return { persistor, store };
 }
 
 export const getStore = () => store;
+export const getPersistor = () => persistor;

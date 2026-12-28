@@ -1,4 +1,4 @@
-import API from '../../../api';
+import { updatePassword } from '../../../services/supabaseAuth';
 import {
   STORE_PASSWORD_API_FAILURE,
   STORE_PASSWORD_API_STARTED,
@@ -25,22 +25,17 @@ export function storePasswordApiSuccess(board) {
   };
 }
 
-export function storePassword(userid, password, url) {
+export function storePassword(password) {
   return async dispatch => {
     try {
       dispatch(storePasswordApiStarted());
-      const res = await API.storePassword(userid, password, url);
-      dispatch(storePasswordApiSuccess(res));
-      return Promise.resolve(res);
+      await updatePassword(password);
+      const result = { success: true };
+      dispatch(storePasswordApiSuccess(result));
+      return result;
     } catch (err) {
       dispatch(storePasswordApiFailure(err.message));
-      if (err.response != null) {
-        return Promise.reject(err.response.data);
-      }
-      var disonnected = {
-        message: 'Unable to contact server. Try in a moment'
-      };
-      return Promise.reject(disonnected);
+      return Promise.reject({ message: err.message });
     }
   };
 }

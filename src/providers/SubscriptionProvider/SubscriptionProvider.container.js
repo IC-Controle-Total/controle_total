@@ -36,18 +36,26 @@ export class SubscriptionProvider extends Component {
       updatePlans
     } = this.props;
 
+    const { userData } = this.props;
+    const isSupabaseUser = userData?.authProvider === 'supabase';
+    const isOnline = typeof navigator === 'undefined' || navigator.onLine;
     const requestOrigin =
       'Function: componentDidMount - Component: SubscriptionProvider';
-    await updateIsSubscribed(requestOrigin);
+    if (isOnline && !isSupabaseUser) {
+      await updateIsSubscribed(requestOrigin);
+      await updatePlans();
+    }
     updateIsInFreeCountry();
     updateIsOnTrialPeriod();
-    await updatePlans();
-    if (isAndroid() || isIOS()) this.configInAppPurchasePlugin();
+    if (!isSupabaseUser && (isAndroid() || isIOS())) {
+      this.configInAppPurchasePlugin();
+    }
   }
 
   componentDidUpdate = async prevProps => {
     const {
       isLogged,
+      userData,
       updateIsSubscribed,
       updateIsInFreeCountry,
       updateIsOnTrialPeriod
@@ -55,7 +63,12 @@ export class SubscriptionProvider extends Component {
     if (prevProps.isLogged !== isLogged) {
       const requestOrigin =
         'Function: componentDidUpdate - Component: SubscriptionProvider';
-      await updateIsSubscribed(requestOrigin);
+      if (
+        userData?.authProvider !== 'supabase' &&
+        (typeof navigator === 'undefined' || navigator.onLine)
+      ) {
+        await updateIsSubscribed(requestOrigin);
+      }
       updateIsInFreeCountry();
       updateIsOnTrialPeriod();
     }
@@ -226,6 +239,7 @@ export class SubscriptionProvider extends Component {
 }
 
 const mapStateToProps = state => ({
+  userData: state.app.userData,
   isInFreeCountry: state.subscription.isInFreeCountry,
   isSubscribed: state.subscription.isSubscribed,
   expiryDate: state.subscription.expiryDate,

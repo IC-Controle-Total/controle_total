@@ -10,12 +10,7 @@ import messages from './App.messages';
 import App from './App.component';
 import { DISPLAY_SIZE_STANDARD } from '../Settings/Display/Display.constants';
 
-import {
-  updateUserDataFromAPI,
-  updateLoggedUserLocation,
-  updateUnloggedUserLocation,
-  updateConnectivity
-} from '../App/App.actions';
+import { updateUserData, updateConnectivity } from '../App/App.actions';
 import { isCordova, isElectron } from '../../cordova-util';
 export class AppContainer extends Component {
   static propTypes = {
@@ -43,27 +38,11 @@ export class AppContainer extends Component {
     /**
      * User Id
      */
-    userId: PropTypes.string
+    userId: PropTypes.string,
+    userData: PropTypes.object
   };
 
   componentDidMount() {
-    const localizeUser = () => {
-      const {
-        isLogged,
-        updateUserDataFromAPI,
-        updateLoggedUserLocation,
-        updateUnloggedUserLocation
-      } = this.props;
-
-      if (isLogged) return loggedActions();
-      return updateUnloggedUserLocation();
-
-      async function loggedActions() {
-        await updateUserDataFromAPI();
-        updateLoggedUserLocation();
-      }
-    };
-
     const initGoogleAnalytics = () => {
       const { isLogged, userId } = this.props;
       if (isCordova() && !isElectron()) {
@@ -88,7 +67,12 @@ export class AppContainer extends Component {
       this.handleContentCached
     );
 
-    localizeUser();
+    const { isLogged, userData, updateUserData } = this.props;
+    if (isLogged && userData.authProvider !== 'supabase') {
+      // Clear legacy Cboard API credentials while preserving the user's local
+      // boards so they can be imported into their new Supabase account.
+      updateUserData({});
+    }
 
     initGoogleAnalytics();
 
@@ -177,14 +161,13 @@ const mapStateToProps = state => ({
   lang: state.language.lang,
   displaySettings: state.app.displaySettings,
   isDownloadingLang: state.language.downloadingLang.isdownloading,
-  userId: state.app.userData.id
+  userId: state.app.userData.id,
+  userData: state.app.userData
 });
 
 const mapDispatchToProps = {
   showNotification,
-  updateUserDataFromAPI,
-  updateLoggedUserLocation,
-  updateUnloggedUserLocation,
+  updateUserData,
   updateConnectivity
 };
 

@@ -44,12 +44,16 @@ function SignUp(props) {
 
     try {
       const res = await signUp(formValues);
-      setSignUpStatus(res);
+      setSignUpStatus({
+        success: true,
+        message: intl.formatMessage(
+          res.needsEmailConfirmation
+            ? messages.checkEmail
+            : messages.accountCreated
+        )
+      });
     } catch (err) {
-      const responseMessage = err?.response?.data?.message;
-      const message = responseMessage
-        ? responseMessage
-        : intl.formatMessage(messages.noConnection);
+      const message = err?.message || intl.formatMessage(messages.noConnection);
       setSignUpStatus({ success: false, message });
     } finally {
       setIsSigningUp(false);
@@ -69,6 +73,7 @@ function SignUp(props) {
     <Dialog
       open={isDialogOpen}
       onClose={onClose}
+      className="ControleTotalAuth__dialog"
       aria-labelledby="sign-up"
       style={dialogStyle}
     >

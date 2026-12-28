@@ -15,6 +15,7 @@ import {
   deleteCommunicator,
   verifyAndUpsertCommunicator
 } from '../Communicator.actions';
+import { hasLegacyCboardAccount, isLoggedInUser } from '../../../helpers';
 
 class CommunicatorContainer extends React.Component {
   constructor(props) {
@@ -50,7 +51,7 @@ class CommunicatorContainer extends React.Component {
       updatedCommunicatorData
     );
 
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       try {
         await upsertApiCommunicator(upsertedCommunicator);
       } catch (err) {
@@ -62,7 +63,7 @@ class CommunicatorContainer extends React.Component {
   render() {
     const toolbarProps = {
       ...this.props,
-      isLoggedIn: !!this.props.userData.email,
+      isLoggedIn: isLoggedInUser(this.props.userData),
       editCommunicatorTitle: this.editCommunicatorTitle,
       openCommunicatorDialog: this.openCommunicatorDialog.bind(this)
     };

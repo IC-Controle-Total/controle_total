@@ -24,6 +24,7 @@ import { DISPLAY_SIZE_GRID_COLS } from '../Settings/Display/Display.constants';
 import NavigationButtons from '../NavigationButtons';
 import EditGridButtons from '../EditGridButtons';
 import { DEFAULT_ROWS_NUMBER, DEFAULT_COLUMNS_NUMBER } from './Board.constants';
+import { isLoggedInUser } from '../../helpers';
 
 import { Link } from 'react-router-dom';
 
@@ -351,7 +352,7 @@ export class Board extends Component {
   };
 
   handleBoardTitleClick = () => {
-    if (!this.props.userData.email) {
+    if (!isLoggedInUser(this.props.userData)) {
       return false;
     }
     this.setState({
@@ -561,7 +562,7 @@ export class Board extends Component {
 
     const tiles = this.renderTiles(board.tiles);
     const cols = DISPLAY_SIZE_GRID_COLS[this.props.displaySettings.uiSize];
-    const isLoggedIn = !!userData.email;
+    const isLoggedIn = isLoggedInUser(userData);
     const isNavigationButtonsOnTheSide =
       navigationSettings.navigationButtonsStyle === undefined ||
       navigationSettings.navigationButtonsStyle ===

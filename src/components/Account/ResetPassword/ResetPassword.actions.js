@@ -1,4 +1,4 @@
-import API from '../../../api';
+import { requestPasswordReset } from '../../../services/supabaseAuth';
 import {
   FORGOT_API_FAILURE,
   FORGOT_API_STARTED,
@@ -29,18 +29,12 @@ export function forgot({ email }) {
   return async dispatch => {
     try {
       dispatch(forgotApiStarted());
-      const res = await API.forgot(email);
+      const res = await requestPasswordReset(email);
       dispatch(forgotApiSuccess(res));
       return Promise.resolve(res);
     } catch (err) {
       dispatch(forgotApiFailure(err.message));
-      if (err.response != null) {
-        return Promise.reject(err.response.data);
-      }
-      const disconnected = {
-        message: 'Unable to contact server. Try in a moment'
-      };
-      return Promise.reject(disconnected);
+      return Promise.reject({ message: err.message });
     }
   };
 }

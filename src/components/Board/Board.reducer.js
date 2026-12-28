@@ -86,21 +86,22 @@ function tileReducer(board, action) {
     case CREATE_TILE:
       return {
         ...board,
-        tiles: [...board.tiles, { ...action.tile }]
-        /* some times when a tile folder is created here the last tile change loadBoard to a long Id with no reason
-      action tile before this copy has a short ID*/
+        tiles: [...board.tiles, { ...action.tile }],
+        lastEdited: moment().format()
       };
     case DELETE_TILES:
       return {
         ...board,
-        tiles: board.tiles.filter(tile => action.tiles.indexOf(tile.id) === -1)
+        tiles: board.tiles.filter(tile => action.tiles.indexOf(tile.id) === -1),
+        lastEdited: moment().format()
       };
     case EDIT_TILES:
       return {
         ...board,
         tiles: board.tiles.map(
           tile => action.tiles.find(s => s.id === tile.id) || tile
-        )
+        ),
+        lastEdited: moment().format()
       };
     default:
       return board;

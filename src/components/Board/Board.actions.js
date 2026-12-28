@@ -56,7 +56,7 @@ import {
   verifyAndUpsertCommunicator
 } from '../Communicator/Communicator.actions';
 import { isAndroid, writeCvaFile } from '../../cordova-util';
-import { DEFAULT_BOARDS } from '../../helpers';
+import { DEFAULT_BOARDS, hasLegacyCboardAccount } from '../../helpers';
 import history from './../../history';
 import { improvePhraseAbortController } from '../../api/api';
 
@@ -759,6 +759,7 @@ export function updateApiObjectsNoChild(
 }
 export function updateApiMarkedBoards() {
   return async (dispatch, getState) => {
+    if (!hasLegacyCboardAccount(getState().app.userData)) return;
     const allBoards = [...getState().board.boards];
     for await (const board of allBoards) {
       const boardsIds = getState().board.boards?.map(board => board.id);

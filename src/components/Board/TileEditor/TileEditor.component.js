@@ -41,7 +41,11 @@ import {
   requestCvaPermissions,
   writeCvaFile
 } from '../../../cordova-util';
-import { convertImageUrlToCatchable, resolveBoardName } from '../../../helpers';
+import {
+  convertImageUrlToCatchable,
+  hasLegacyCboardAccount,
+  resolveBoardName
+} from '../../../helpers';
 import PremiumFeature from '../../PremiumFeature';
 import LoadBoardEditor from './LoadBoardEditor/LoadBoardEditor';
 import { Typography } from '@material-ui/core';
@@ -226,7 +230,7 @@ export class TileEditor extends Component {
 
   updateTileImgURL = async (blob, fileName) => {
     const { userData } = this.props;
-    const user = userData.email ? userData : null;
+    const user = hasLegacyCboardAccount(userData) ? userData : null;
     if (user) {
       // this.setState({
       //   loading: true

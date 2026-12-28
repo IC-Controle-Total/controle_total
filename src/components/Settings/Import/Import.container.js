@@ -14,6 +14,7 @@ import { showNotification } from '../../Notifications/Notifications.actions';
 import Import from './Import.component';
 import API from '../../../api';
 import messages from './Import.messages';
+import { hasLegacyCboardAccount } from '../../../helpers';
 
 export class ImportContainer extends PureComponent {
   static propTypes = {
@@ -70,7 +71,7 @@ export class ImportContainer extends PureComponent {
     const { userData } = this.props;
 
     let boardsResponse = boards;
-    if (userData.email) {
+    if (hasLegacyCboardAccount(userData)) {
       const { email, name: author } = userData;
 
       boardsResponse = await Promise.all(
@@ -112,7 +113,7 @@ export class ImportContainer extends PureComponent {
 
     boardsResponse = await this.updateLoadBoardsIds(
       boardsResponse,
-      userData.email
+      hasLegacyCboardAccount(userData)
     );
 
     this.props.addBoards(boardsResponse);
@@ -140,7 +141,7 @@ export class ImportContainer extends PureComponent {
       communicatorModified
     );
 
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       try {
         await upsertApiCommunicator(upsertedCommunicator);
       } catch (err) {

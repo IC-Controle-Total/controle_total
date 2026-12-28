@@ -42,10 +42,16 @@ function communicatorReducer(state = initialState, action) {
       const activeCommunicatorId = userCommunicators.length
         ? userCommunicators[userCommunicators.length - 1].id
         : state.activeCommunicatorId;
+      const communicatorsById = new Map(
+        state.communicators.map(communicator => [communicator.id, communicator])
+      );
+      userCommunicators.forEach(communicator => {
+        communicatorsById.set(communicator.id, communicator);
+      });
       return {
         ...state,
         activeCommunicatorId,
-        communicators: state.communicators.concat(userCommunicators)
+        communicators: Array.from(communicatorsById.values())
       };
 
     case LOGOUT:

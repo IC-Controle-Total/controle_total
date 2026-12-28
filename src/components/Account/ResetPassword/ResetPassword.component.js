@@ -50,7 +50,12 @@ export function ResetPassword({ intl, isDialogOpen, onClose, forgot }) {
   const isButtonDisabled = isSending || !!forgotState.success;
 
   return (
-    <Dialog open={isDialogOpen} onClose={onClose} aria-labelledby="forgot">
+    <Dialog
+      open={isDialogOpen}
+      onClose={onClose}
+      className="ControleTotalAuth__dialog"
+      aria-labelledby="forgot"
+    >
       <DialogTitle id="forgot">
         <FormattedMessage {...messages.resetPassword} />
       </DialogTitle>
