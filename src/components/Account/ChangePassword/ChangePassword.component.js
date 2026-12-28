@@ -34,12 +34,6 @@ export class ChangePassword extends Component {
   };
 
   handleSubmit = values => {
-    const {
-      match: {
-        params: { userid, url }
-      }
-    } = this.props;
-
     const { intl, history, storePassword } = this.props;
 
     this.setState({
@@ -47,7 +41,7 @@ export class ChangePassword extends Component {
       storePasswordState: {}
     });
 
-    storePassword(userid, values.password, url)
+    storePassword(values.password)
       .then(res => {
         this.setState({
           storePasswordState: res,

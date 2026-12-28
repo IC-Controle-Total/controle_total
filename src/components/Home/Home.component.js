@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { connect } from 'react-redux';
 import { useHistory, useLocation } from 'react-router-dom';
 import { Button } from '@material-ui/core';
@@ -7,6 +7,9 @@ import VolumeUpIcon from '@material-ui/icons/VolumeUp';
 import SettingsIcon from '@material-ui/icons/Settings';
 import HistoryIcon from '@material-ui/icons/History';
 import DeleteIcon from '@material-ui/icons/Delete';
+import CloudDownloadIcon from '@material-ui/icons/CloudDownload';
+import CloudDoneIcon from '@material-ui/icons/CloudDone';
+import CircularProgress from '@material-ui/core/CircularProgress';
 import iconeCadeira from './cadeira.png';
 import {
   speak,
@@ -15,6 +18,12 @@ import {
 import './Home.css';
 import '../../Keyboard/Keyboard.css';
 import { getSuggestions, completeWord } from '../../Keyboard/suggestions';
+import { getPersistor } from '../../store';
+import {
+  getOfflinePackageStatus,
+  getOfflineSnapshotKey,
+  prepareOfflinePackage
+} from '../../services/offlinePackage';
 
 const layoutTeclado = [
   ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='],
@@ -28,7 +37,7 @@ const layoutTeclado = [
 
 const isLetra = tecla => /^[A-ZÀ-ÖØ-Ý]$/.test(tecla);
 
-function Home({ dispatch, output }) {
+function Home({ dispatch, output, boards, userId, isConnected }) {
   const history = useHistory();
   const location = useLocation();
 
@@ -40,6 +49,28 @@ function Home({ dispatch, output }) {
   const [mostrarTeclado, setMostrarTeclado] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(1);
   const [isCapslock, setIsCapslock] = useState(false);
+  const [offlinePackage, setOfflinePackage] = useState(null);
+  const [offlineDownload, setOfflineDownload] = useState({
+    status: 'idle',
+    completed: 0,
+    total: 0,
+    message: ''
+  });
+  const offlineSnapshotKey = getOfflineSnapshotKey(boards);
+
+  useEffect(
+    () => {
+      const savedPackage = getOfflinePackageStatus(userId, offlineSnapshotKey);
+      setOfflinePackage(savedPackage);
+      setOfflineDownload({
+        status: savedPackage ? 'ready' : 'idle',
+        completed: savedPackage?.imageCount || 0,
+        total: savedPackage?.imageCount || 0,
+        message: ''
+      });
+    },
+    [userId, offlineSnapshotKey]
+  );
 
   const [veioDosCards, setVeioDosCards] = useState(false);
   const [caminhoDeVolta, setCaminhoDeVolta] = useState('/board/main');
@@ -132,6 +163,52 @@ function Home({ dispatch, output }) {
       setLinhaSel(0);
     }
   };
+
+  const downloadOfflineContent = useCallback(
+    async () => {
+      setOfflineDownload({
+        status: 'downloading',
+        completed: 0,
+        total: 0,
+        message: ''
+      });
+      try {
+        const persistor = getPersistor();
+        if (persistor) await persistor.flush();
+
+        const savedPackage = await prepareOfflinePackage({
+          userId,
+          boards,
+          snapshotKey: offlineSnapshotKey,
+          onProgress: ({ completed, total }) => {
+            setOfflineDownload({
+              status: 'downloading',
+              completed,
+              total,
+              message: ''
+            });
+          }
+        });
+
+        setOfflinePackage(savedPackage);
+        setOfflineDownload({
+          status: 'ready',
+          completed: savedPackage.imageCount,
+          total: savedPackage.imageCount,
+          message: ''
+        });
+      } catch (error) {
+        setOfflinePackage(null);
+        setOfflineDownload({
+          status: 'error',
+          completed: 0,
+          total: 0,
+          message: error.message
+        });
+      }
+    },
+    [boards, offlineSnapshotKey, userId]
+  );
 
   const [linhaSel, setLinhaSel] = useState(0);
   const [colSel, setColSel] = useState(0);
@@ -366,11 +443,13 @@ function Home({ dispatch, output }) {
             setTopoColSel(0);
           } else if (focusedIndex === 2) {
             irParaCards();
+          } else if (focusedIndex === 3) {
+            downloadOfflineContent();
           }
         } else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-          setFocusedIndex(prevIndex => (prevIndex < 2 ? prevIndex + 1 : 0));
+          setFocusedIndex(prevIndex => (prevIndex < 3 ? prevIndex + 1 : 0));
         } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-          setFocusedIndex(prevIndex => (prevIndex > 0 ? prevIndex - 1 : 2));
+          setFocusedIndex(prevIndex => (prevIndex > 0 ? prevIndex - 1 : 3));
         }
       };
 
@@ -390,7 +469,8 @@ function Home({ dispatch, output }) {
       fraseOriginal,
       caminhoDeVolta,
       historico,
-      sugestaoSel
+      sugestaoSel,
+      downloadOfflineContent
     ]
   );
 
@@ -444,6 +524,7 @@ function Home({ dispatch, output }) {
 
       <Button
         variant="contained"
+        className="home-settings-button"
         startIcon={<SettingsIcon />}
         onClick={() => history.push('/settings/configuracoes')}
         style={{
@@ -465,6 +546,69 @@ function Home({ dispatch, output }) {
       >
         Configurações
       </Button>
+
+      <Button
+        variant="contained"
+        className="home-offline-button"
+        startIcon={
+          offlineDownload.status === 'downloading' ? (
+            <CircularProgress size={20} color="inherit" />
+          ) : offlinePackage ? (
+            <CloudDoneIcon />
+          ) : (
+            <CloudDownloadIcon />
+          )
+        }
+        disabled={
+          !userId || !isConnected || offlineDownload.status === 'downloading'
+        }
+        title={
+          !userId
+            ? 'Entre na sua conta para preparar seus boards.'
+            : !isConnected
+            ? 'Conecte-se à internet para preparar os boards.'
+            : offlinePackage
+            ? 'Seus boards e imagens estão disponíveis neste dispositivo.'
+            : 'Baixe seus boards e imagens para usar o app sem internet.'
+        }
+        aria-label={
+          offlineDownload.status === 'downloading'
+            ? `Preparando para uso offline: ${
+                offlineDownload.total
+                  ? Math.round(
+                      (offlineDownload.completed / offlineDownload.total) * 100
+                    )
+                  : 0
+              }%`
+            : offlinePackage
+            ? 'Offline pronto. Atualizar pacote offline.'
+            : 'Preparar boards para usar offline.'
+        }
+        onClick={downloadOfflineContent}
+        style={getButtonStyle(3)}
+      >
+        {offlineDownload.status === 'downloading'
+          ? offlineDownload.total
+            ? `${Math.round(
+                (offlineDownload.completed / offlineDownload.total) * 100
+              )}%`
+            : 'Preparando'
+          : offlineDownload.status === 'error'
+          ? 'Tentar novamente'
+          : offlinePackage
+          ? 'Offline pronto'
+          : 'Baixar offline'}
+      </Button>
+
+      {(offlineDownload.status === 'error' || !userId || !isConnected) && (
+        <div className="home-offline-feedback" role="status" aria-live="polite">
+          {!userId
+            ? 'Entre na sua conta para preparar seus boards.'
+            : !isConnected
+            ? 'Conecte-se à internet para preparar os boards.'
+            : offlineDownload.message}
+        </div>
+      )}
 
       <div className="home-button-group">
         <Button
@@ -835,7 +979,10 @@ function Home({ dispatch, output }) {
 }
 
 const mapStateToProps = state => ({
-  output: state.board ? state.board.output : []
+  output: state.board ? state.board.output : [],
+  boards: state.board ? state.board.boards : [],
+  userId: state.app?.userData?.id,
+  isConnected: state.app ? state.app.isConnected : false
 });
 
 export default connect(mapStateToProps)(Home);

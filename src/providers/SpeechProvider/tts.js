@@ -334,6 +334,57 @@ const tts = {
     setCloudSpeakAlertTimeout
   ) {
     const voice = this.getVoiceByVoiceURI(voiceURI);
+    const isOffline =
+      !getConnectionStatus() ||
+      (typeof navigator !== 'undefined' && navigator.onLine === false);
+
+    // Cloud voices are unavailable without a network connection. Keep speech
+    // usable by falling back to the device's built-in voice for this utterance.
+    if (isOffline) {
+      let localVoices = platformVoices;
+      if (!localVoices.length) {
+        try {
+          localVoices = await this.getPlatformVoicesAsync();
+        } catch (err) {
+          console.error('Unable to load device voices while offline:', err);
+        }
+      }
+
+      const currentState = getStore().getState();
+      const preferredLanguage =
+        voice?.lang ||
+        currentState.speech.options.lang ||
+        currentState.language.lang;
+      const preferredLanguageCode = preferredLanguage?.substring(0, 2);
+      const selectedLocalVoice = localVoices.find(
+        localVoice => localVoice.voiceURI === voiceURI
+      );
+      const languageVoice = preferredLanguageCode
+        ? localVoices.find(
+            localVoice =>
+              localVoice.lang &&
+              localVoice.lang.substring(0, 2) === preferredLanguageCode
+          )
+        : null;
+      const localVoice = selectedLocalVoice || languageVoice || localVoices[0];
+
+      if (localVoice) {
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.text = text;
+        msg.voice = localVoice;
+        msg.name = localVoice.name;
+        msg.lang = localVoice.lang;
+        msg.voiceURI = localVoice.voiceURI;
+        msg.pitch = pitch;
+        msg.rate = rate;
+        msg.volume = volume;
+        msg.onend = onend;
+        synth.speak(msg);
+      } else if (onend) {
+        onend({ error: true });
+      }
+      return;
+    }
 
     if (voice && voice.voiceSource === ELEVEN_LABS) {
       initAppleUserAgent();

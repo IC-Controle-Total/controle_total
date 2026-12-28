@@ -6,9 +6,7 @@ import { logout } from '../../Account/Login/Login.actions';
 import { updateUserData } from '../../App/App.actions';
 import People from './People.component';
 import { getUser, isLogged } from '../../App/App.selectors';
-import API from '../../../api';
-
-import { isAndroid } from '../../../cordova-util';
+import { updateSupabaseProfile } from '../../../services/supabaseAuth';
 
 export class PeopleContainer extends PureComponent {
   static propTypes = {
@@ -30,17 +28,16 @@ export class PeopleContainer extends PureComponent {
 
   handleSubmit = async () => {
     try {
-      await API.updateUser({
-        id: this.props.user.id,
-        name: this.state.name,
+      const updatedUser = await updateSupabaseProfile({
         email: this.state.email,
+        name: this.state.name,
         birthdate: this.state.birthdate
       });
       this.props.updateUserData({
         ...this.props.user,
-        name: this.state.name,
-        email: this.state.email,
-        birthdate: this.state.birthdate
+        name: updatedUser.user_metadata?.name || this.state.name,
+        email: updatedUser.email || this.props.user.email,
+        birthdate: updatedUser.user_metadata?.birthdate || this.state.birthdate
       });
     } catch (e) {
     } finally {
@@ -48,29 +45,13 @@ export class PeopleContainer extends PureComponent {
   };
 
   handleLogout = () => {
-    if (isAndroid()) {
-      window.FirebasePlugin.unregister();
-      window.facebookConnectPlugin.logout(
-        function(msg) {
-          console.log('disconnect facebook msg' + msg);
-        },
-        function(msg) {
-          console.log('error facebook disconnect msg' + msg);
-        }
-      );
-    }
     this.props.logout();
   };
 
   handleDeleteAccount = async () => {
-    try {
-      const data = await API.deleteAccount();
-      this.handleLogout();
-      this.props.history.push('/login-signup/');
-      return data;
-    } catch (error) {
-      throw Error(error);
-    }
+    throw new Error(
+      'Account deletion must be configured on the Supabase server.'
+    );
   };
 
   render() {
@@ -80,6 +61,7 @@ export class PeopleContainer extends PureComponent {
       <People
         onClose={history.goBack}
         isLogged={this.props.isLogged}
+        isSupabaseUser={this.props.user.authProvider === 'supabase'}
         logout={this.handleLogout}
         name={this.state.name}
         email={this.state.email}

@@ -2,11 +2,12 @@ import { defineMessages } from 'react-intl';
 
 export default defineMessages({
   heading: {
-    id: 'cboard.components.AuthScreenInformation.heading',
-    defaultMessage: 'Cboard'
+    id: 'controleTotal.auth.heading',
+    defaultMessage: 'Controle Total'
   },
   text: {
-    id: 'cboard.components.AuthScreenInformation.text',
-    defaultMessage: 'Sign up to sync your settings!'
+    id: 'controleTotal.auth.subtitle',
+    defaultMessage:
+      'Entre ou crie sua conta para sincronizar seus cards e pastas entre dispositivos.'
   }
 });

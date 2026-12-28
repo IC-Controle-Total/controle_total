@@ -1,78 +1,436 @@
-.AuthScreen {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
-  padding: 1em 1em 2.5em;
-  z-index: 10;
-  color: #eceff1;
-  background: linear-gradient(to right, rgb(45, 22, 254), rgb(141, 92, 255));  
+.ControleTotalAuth {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: clamp(16px, 4vw, 48px);
   overflow: auto;
+  color: #18343d;
+  background: radial-gradient(
+      circle at 12% 10%,
+      rgba(0, 188, 212, 0.13),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 90% 88%,
+      rgba(38, 166, 154, 0.12),
+      transparent 30%
+    ),
+    #f2f7f8;
+  font-family: Arial, sans-serif;
 }
 
-.AuthScreen__container {
-  height: auto;
+.ControleTotalAuth .ControleTotalAuth__welcome {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1120px;
+  height: min(720px, calc(100vh - 72px));
+  min-height: 600px;
+  padding: 0 !important;
+  overflow: visible;
+  color: #18343d !important;
+  background: #fff !important;
+  border: 1px solid rgba(23, 67, 78, 0.08);
+  border-radius: 28px;
+  box-shadow: 0 28px 80px rgba(27, 66, 77, 0.14);
+}
+
+.ControleTotalAuth__welcome .WelcomeScreen__container {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  color: #18343d;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0;
+  text-align: left;
+}
+
+.ControleTotalAuth__welcome .WelcomeScreen__container > button {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  right: 18px;
+  width: 42px;
+  height: 42px;
+  color: #56717a;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+}
+
+.ControleTotalAuth__welcome .WelcomeScreen__logo {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: clamp(32px, 6vw, 76px);
+  overflow: hidden;
+  background: radial-gradient(
+      circle at 12% 94%,
+      rgba(76, 215, 214, 0.28),
+      transparent 35%
+    ),
+    linear-gradient(145deg, #123c4b 0%, #126a78 58%, #078e9a 100%);
+}
+
+.ControleTotalAuth__welcome .WelcomeScreen__logo::after {
+  position: absolute;
+  right: -130px;
+  bottom: -180px;
+  width: 420px;
+  height: 420px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 36px rgba(255, 255, 255, 0.035),
+    0 0 0 78px rgba(255, 255, 255, 0.025);
+  content: '';
+}
+
+.ControleTotalAuth__brand {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  padding: 0;
+  color: #fff;
+  text-align: left;
+}
+
+.ControleTotalAuth__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 42px;
+  color: #145363;
+  background: #d5f6f3;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(4, 34, 43, 0.2);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+
+.ControleTotalAuth__eyebrow,
+.ControleTotalAuth__actionsEyebrow {
+  margin: 0 0 14px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.ControleTotalAuth__eyebrow {
+  color: #9be6e2;
+}
+
+.ControleTotalAuth__brand h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2.8rem, 6vw, 4.8rem);
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  line-height: 0.98;
+}
+
+.ControleTotalAuth__description {
+  max-width: 360px;
+  margin: 24px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  line-height: 1.65;
+}
+
+.ControleTotalAuth__welcome .WelcomeScreen__footer {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  max-width: 680px;
-  margin: 0 auto;
-}
-
-.AuthScreen__container > button {
-  width: 50px;
-}
-
-.AuthScreen__content {
-  flex: 1;
-  text-align: center;
-  height: 100%;
-}
-
-.AuthScreen__heading {
-  color: #eceff1 !important;
-}
-
-.AuthScreen__footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  width: calc(50% - 0.5em);
-  min-width: 300px;
-  margin: 0 auto;
-}
-
-.AuthScreen__footer .AuthScreen__button {
+  align-self: center;
+  justify-content: center;
   width: 100%;
-  margin: 0.8em auto 0;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(34px, 6vw, 76px);
+  text-align: left;
 }
 
-.AuthScreen__button--skip {
-  margin: 1em auto 0 auto;
+.ControleTotalAuth__actionsIntro {
+  margin: 0 0 30px;
 }
 
-.AuthScreen__footer .AuthScreen__button--google,
-.AuthScreen__footer .AuthScreen__button--facebook {
-  margin: 0.8em auto 0 !important;
-  height: 36px !important;
-  font-size: 1.1rem !important;
+.ControleTotalAuth__actionsEyebrow {
+  margin-bottom: 12px;
+  color: #138894;
 }
 
-.AuthScreen__button--google div > span,
-.AuthScreen__button--facebook div > span {
-  display: inline-block;
-  text-align: center;
-  width: calc(100% - 26px);
+.ControleTotalAuth__actionsIntro h2 {
+  margin: 0;
+  color: #173944;
+  font-size: clamp(1.8rem, 3.5vw, 2.55rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
 }
 
-.AuthScreen__button--google div > svg,
-.AuthScreen__button--facebook div > svg {
-  width: 22px;
-  height: 22px;
+.ControleTotalAuth__actionsIntro > p:last-child {
+  max-width: 390px;
+  margin: 14px 0 0;
+  color: #60777e;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
-.AuthScreen__button--google div:nth-child(2n),
-.AuthScreen__button--facebook div:nth-child(2n) {
-  border-right: 1px solid rgba(0, 0, 0, 0.2);
-  height: 100%;
+.ControleTotalAuth__welcome .WelcomeScreen__footer .WelcomeScreen__button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin: 0 0 12px;
+  padding: 13px 22px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  box-shadow: none;
+  font-family: Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background-color 160ms ease, box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.ControleTotalAuth__welcome
+  .WelcomeScreen__footer
+  .WelcomeScreen__button:hover {
+  transform: translateY(-1px);
+}
+
+.ControleTotalAuth__welcome .WelcomeScreen__button--login.MuiButton-contained {
+  color: #fff;
+  background-color: #087f8c;
+  box-shadow: 0 8px 18px rgba(8, 127, 140, 0.2);
+}
+
+.ControleTotalAuth__welcome
+  .WelcomeScreen__button--login.MuiButton-contained:hover {
+  background-color: #066d79;
+  box-shadow: 0 10px 22px rgba(8, 127, 140, 0.25);
+}
+
+.ControleTotalAuth__welcome
+  .WelcomeScreen__button--signup.MuiButton-containedPrimary {
+  color: #126d78;
+  background-color: #e8f7f6;
+  border-color: #d3eeec;
+}
+
+.ControleTotalAuth__welcome
+  .WelcomeScreen__button--signup.MuiButton-containedPrimary:hover {
+  background-color: #d9f1ef;
+}
+
+.ControleTotalAuth__welcome .WelcomeScreen__button--skip {
+  margin: 4px 0 0 !important;
+  color: #087f8c !important;
+  text-shadow: none !important;
+}
+
+.ControleTotalAuth__dialog .MuiDialog-paper {
+  width: calc(100vw - 32px);
+  max-width: 480px;
+  margin: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 67, 78, 0.08);
+  border-radius: 22px;
+  box-shadow: 0 28px 80px rgba(12, 42, 52, 0.24);
+}
+
+.ControleTotalAuth__dialog .MuiDialogTitle-root {
+  padding: 30px 32px 10px;
+  color: #173944;
+  font-family: Arial, sans-serif;
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.ControleTotalAuth__dialog .MuiDialogContent-root {
+  padding: 10px 32px 28px;
+}
+
+.ControleTotalAuth__dialog .MuiFormControl-root {
+  margin-top: 12px;
+}
+
+.ControleTotalAuth__dialog .MuiInputLabel-root {
+  color: #687e85;
+}
+
+.ControleTotalAuth__dialog .MuiInputLabel-root.Mui-focused {
+  color: #087f8c;
+}
+
+.ControleTotalAuth__dialog .MuiInput-underline:before {
+  border-bottom-color: #cbdadd;
+}
+
+.ControleTotalAuth__dialog .MuiInput-underline:hover:not(.Mui-disabled):before {
+  border-bottom-color: #7ba5ac;
+}
+
+.ControleTotalAuth__dialog .MuiInput-underline.Mui-focused:after {
+  border-bottom-color: #087f8c;
+}
+
+.ControleTotalAuth__dialog .MuiOutlinedInput-root {
+  border-radius: 12px;
+}
+
+.ControleTotalAuth__dialog .MuiOutlinedInput-notchedOutline {
+  border-color: #cbdadd;
+}
+
+.ControleTotalAuth__dialog
+  .MuiOutlinedInput-root:hover
+  .MuiOutlinedInput-notchedOutline {
+  border-color: #7ba5ac;
+}
+
+.ControleTotalAuth__dialog
+  .MuiOutlinedInput-root.Mui-focused
+  .MuiOutlinedInput-notchedOutline {
+  border-color: #087f8c;
+  border-width: 2px;
+}
+
+.ControleTotalAuth__dialog .MuiButton-contained,
+.ControleTotalAuth__dialog .MuiButton-containedPrimary {
+  min-height: 46px;
+  padding: 9px 20px;
+  border-radius: 12px;
+  color: #fff;
+  background-color: #087f8c;
+  box-shadow: 0 6px 14px rgba(8, 127, 140, 0.18);
+  font-weight: 700;
+  text-transform: none;
+}
+
+.ControleTotalAuth__dialog .MuiButton-contained:hover,
+.ControleTotalAuth__dialog .MuiButton-containedPrimary:hover {
+  background-color: #066d79;
+}
+
+.ControleTotalAuth__dialog .MuiButton-textPrimary {
+  color: #087f8c;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.ControleTotalAuth__dialog .MuiCheckbox-colorPrimary.Mui-checked {
+  color: #087f8c;
+}
+
+.ControleTotalAuth__dialog .MuiDialogActions-root {
+  gap: 8px;
+  padding: 20px 0 8px;
+}
+
+.ControleTotalAuth__dialog .MuiDialogActions-root > :not(:first-child) {
+  margin-left: 0;
+}
+
+.ControleTotalAuth__dialog .Login__status,
+.ControleTotalAuth__dialog .SignUp__status,
+.ControleTotalAuth__dialog .Forgot__status {
+  padding: 0;
+}
+
+.ControleTotalAuth__dialog .Login__status:empty,
+.ControleTotalAuth__dialog .SignUp__status:empty,
+.ControleTotalAuth__dialog .Forgot__status:empty {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .ControleTotalAuth {
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .ControleTotalAuth .ControleTotalAuth__welcome {
+    height: auto;
+    min-height: calc(100vh - 32px);
+    border-radius: 24px;
+  }
+
+  .ControleTotalAuth__welcome .WelcomeScreen__container {
+    height: auto;
+    min-height: calc(100vh - 32px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(240px, 0.82fr) minmax(320px, 1.18fr);
+  }
+
+  .ControleTotalAuth__welcome .WelcomeScreen__logo {
+    min-height: 240px;
+    padding: 32px 28px;
+  }
+
+  .ControleTotalAuth__mark {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 20px;
+    border-radius: 14px;
+  }
+
+  .ControleTotalAuth__brand h1 {
+    font-size: clamp(2.5rem, 12vw, 3.4rem);
+  }
+
+  .ControleTotalAuth__description {
+    margin-top: 12px;
+    font-size: 0.96rem;
+  }
+
+  .ControleTotalAuth__welcome .WelcomeScreen__footer {
+    align-self: stretch;
+    padding: 34px 28px 26px;
+  }
+
+  .ControleTotalAuth__actionsIntro {
+    margin-bottom: 22px;
+  }
+
+  .ControleTotalAuth__actionsIntro h2 {
+    font-size: 1.8rem;
+  }
+
+  .ControleTotalAuth__dialog .MuiDialogTitle-root {
+    padding: 24px 24px 8px;
+  }
+
+  .ControleTotalAuth__dialog .MuiDialogContent-root {
+    padding: 10px 24px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ControleTotalAuth__welcome .WelcomeScreen__footer .WelcomeScreen__button {
+    transition: none;
+  }
+
+  .ControleTotalAuth__welcome
+    .WelcomeScreen__footer
+    .WelcomeScreen__button:hover {
+    transform: none;
+  }
 }

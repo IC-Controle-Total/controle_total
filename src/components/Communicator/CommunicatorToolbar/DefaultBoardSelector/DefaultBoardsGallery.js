@@ -8,22 +8,18 @@ import { DEFAULT_BOARDS } from '../../../../helpers';
 import DefaultBoardOption from './DefaultBoardOption';
 import { Grid } from '@material-ui/core';
 
-const defaultBoardsEntries = Object.entries(DEFAULT_BOARDS);
+const defaultBoardsEntries = [['advanced', DEFAULT_BOARDS.advanced]];
 
 const DefaultBoardsGallery = ({ onOptionClick, intl }) => {
   return (
     <DialogContent>
       <Grid container spacing={2} alignItems="stretch">
-        {defaultBoardsEntries.map((board, defaultBoardIndex) => {
+        {defaultBoardsEntries.map(([defaultBoardName, boards]) => {
           //   Always first board is root board?
-          const boards = board[1];
           if (boards?.length <= 1) return null;
           const rootBoard = boards[0];
-          const ENTRIE_NAME_POSITION = 0;
-          const defaultBoardName =
-            defaultBoardsEntries[defaultBoardIndex][ENTRIE_NAME_POSITION];
           return (
-            <Grid item xs={12} sm={6} key={defaultBoardIndex}>
+            <Grid item xs={12} key={defaultBoardName}>
               <DefaultBoardOption
                 onClick={() => onOptionClick(defaultBoardName)}
                 rootBoard={rootBoard}

@@ -73,7 +73,7 @@ import {
   IS_BROWSING_FROM_SAFARI
 } from '../../constants';
 import LoadingIcon from '../UI/LoadingIcon';
-import { resolveTileLabel } from '../../helpers';
+import { hasLegacyCboardAccount, resolveTileLabel } from '../../helpers';
 //import { isAndroid } from '../../cordova-util';
 
 const ogv = require('ogv');
@@ -230,7 +230,7 @@ export class BoardContainer extends Component {
     } = this.props;
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData && window.navigator.onLine) {
+    if (hasLegacyCboardAccount(userData) && window.navigator.onLine) {
       //synchronize communicator and boards with API
       this.setState({ isGettingApiObjects: true });
       getApiObjects().then(() => this.setState({ isGettingApiObjects: false }));
@@ -385,8 +385,7 @@ export class BoardContainer extends Component {
 
       //if requested board is from the user just add it
       if (
-        'name' in userData &&
-        'email' in userData &&
+        hasLegacyCboardAccount(userData) &&
         remoteBoard.email === userData.email &&
         remoteBoard.author === userData.name
       ) {
@@ -456,7 +455,7 @@ export class BoardContainer extends Component {
 
     var createBoard = false;
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       this.setState({ isSaving: true });
       try {
         //prepare board
@@ -557,7 +556,7 @@ export class BoardContainer extends Component {
     editTiles(tiles, board.id);
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       this.handleApiUpdates(null, null, tiles);
     }
     this.toggleSelectMode();
@@ -595,7 +594,7 @@ export class BoardContainer extends Component {
     }
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       await this.handleApiUpdates(tile); // this function could mutate tthe tile
       return;
     }
@@ -907,7 +906,7 @@ export class BoardContainer extends Component {
     deleteTiles(this.state.selectedTileIds, board.id);
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       this.handleApiUpdates(null, this.state.selectedTileIds, null);
     }
 
@@ -1016,7 +1015,7 @@ export class BoardContainer extends Component {
       lang
     } = this.props;
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       this.setState({
         isSaving: true
       });
@@ -1244,7 +1243,7 @@ export class BoardContainer extends Component {
         ? intl.formatMessage({ id: newBoard.nameKey })
         : intl.formatMessage(messages.noTitle);
     }
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       newBoard = {
         ...newBoard,
         author: userData.name,
@@ -1265,7 +1264,7 @@ export class BoardContainer extends Component {
     this.updateBoardReferences(board, newBoard, records);
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       try {
         const boardId = await updateApiObjectsNoChild(newBoard, true);
         newBoard = {
@@ -1437,7 +1436,7 @@ export class BoardContainer extends Component {
         ? intl.formatMessage({ id: newBoard.nameKey })
         : intl.formatMessage(messages.noTitle);
     }
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       newBoard = {
         ...newBoard,
         author: userData.name,
@@ -1447,7 +1446,7 @@ export class BoardContainer extends Component {
     // Prevent creating a board without the tiles property
     if (newBoard.tiles) createBoard(newBoard);
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       try {
         newBoard = await createApiBoard(newBoard, newBoard.id);
       } catch (err) {
@@ -1463,7 +1462,7 @@ export class BoardContainer extends Component {
     const boardData = { ...parentBoard, tiles: newTiles };
     updateBoard(boardData);
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (hasLegacyCboardAccount(userData)) {
       try {
         let newParentBoard = {
           ...boardData,

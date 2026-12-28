@@ -9,6 +9,7 @@ import { LABEL_POSITION_BELOW } from '../../Settings/Display/Display.constants';
 import './Symbol.css';
 import { Typography } from '@material-ui/core';
 import { getArasaacDB } from '../../../idb/arasaac/arasaacdb';
+import { getCachedOfflineImage } from '../../../services/offlinePackage';
 
 const propTypes = {
   /**
@@ -79,6 +80,21 @@ function Symbol(props) {
             URL.revokeObjectURL(objectUrlRef.current);
           }
           objectUrlRef.current = url;
+          return;
+        }
+
+        const cachedImageUrl = await getCachedOfflineImage(image);
+        if (cancelled) {
+          if (cachedImageUrl) URL.revokeObjectURL(cachedImageUrl);
+          return;
+        }
+
+        if (cachedImageUrl) {
+          setSrc(cachedImageUrl);
+          if (objectUrlRef.current) {
+            URL.revokeObjectURL(objectUrlRef.current);
+          }
+          objectUrlRef.current = cachedImageUrl;
           return;
         }
 

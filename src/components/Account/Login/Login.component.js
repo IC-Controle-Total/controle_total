@@ -62,6 +62,7 @@ export function Login({
     <Dialog
       open={isDialogOpen}
       onClose={onClose}
+      className="ControleTotalAuth__dialog"
       aria-labelledby="login"
       style={dialogStyle}
     >

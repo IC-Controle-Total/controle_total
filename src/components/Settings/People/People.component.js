@@ -30,6 +30,7 @@ const propTypes = {
    * flag for user
    */
   isLogged: PropTypes.bool.isRequired,
+  isSupabaseUser: PropTypes.bool,
   /**
    * Name of user
    */
@@ -49,12 +50,14 @@ const defaultProps = {
   name: '',
   email: '',
   birthdate: '',
+  isSupabaseUser: false,
   location: { country: null, countryCode: null }
 };
 
 const People = ({
   onClose,
   isLogged,
+  isSupabaseUser,
   logout,
   name,
   email,
@@ -187,7 +190,7 @@ const People = ({
                 </ListItemSecondaryAction>
               </ListItem>
             )}
-            {isLogged && (
+            {isLogged && !isSupabaseUser && (
               <ListItem>
                 <ListItemText
                   primary={

@@ -7,11 +7,6 @@ import Button from '@material-ui/core/Button';
 import Link from '@material-ui/core/Link';
 import CloseIcon from '@material-ui/icons/Close';
 import IconButton from '../UI/IconButton';
-import {
-  AppleLoginButton,
-  FacebookLoginButton,
-  GoogleLoginButton
-} from 'react-social-login-buttons';
 
 import messages from './WelcomeScreen.messages';
 import { finishFirstVisit } from '../App/App.actions';
@@ -20,18 +15,12 @@ import SignUp from '../Account/SignUp';
 import ResetPassword from '../Account/ResetPassword';
 import CboardLogo from './CboardLogo/CboardLogo.component';
 import './WelcomeScreen.css';
-import { API_URL, GOOGLE_FIREBASE_WEB_CLIENT_ID } from '../../constants';
 import {
   isCordova,
   isAndroid,
-  isElectron,
   isIOS,
   manageKeyboardEvents
 } from '../../cordova-util';
-
-const SocialBtnStyle = {
-  borderRadius: '15px'
-};
 
 // Cordova path cannot be absolute
 const backgroundImage = isCordova()
@@ -100,67 +89,6 @@ export class WelcomeScreen extends Component {
     });
   };
 
-  handleGoogleLoginClick = () => {
-    const { intl } = this.props;
-    if (isAndroid() || isIOS()) {
-      const FirebasePlugin = window.FirebasePlugin;
-      FirebasePlugin.authenticateUserWithGoogle(
-        GOOGLE_FIREBASE_WEB_CLIENT_ID,
-        function(credential) {
-          window.location.hash = `#/login/googleidtoken/callback?id_token=${
-            credential.idToken
-          }`;
-        },
-        function(error) {
-          alert(intl.formatMessage(messages.loginErrorAndroid));
-          console.error('Failed to authenticate with Google: ' + error);
-        }
-      );
-    } else {
-      window.location = `${API_URL}login/google`;
-    }
-  };
-
-  handleFacebookLoginClick = () => {
-    const { intl } = this.props;
-    if (isAndroid() || isIOS()) {
-      window.facebookConnectPlugin.login(
-        ['email'],
-        function(userData) {
-          window.facebookConnectPlugin.getAccessToken(function(accesToken) {
-            window.location.hash = `#/login/facebooktoken/callback?access_token=${accesToken}`;
-          });
-        },
-        function(msg) {
-          alert(intl.formatMessage(messages.loginErrorAndroid));
-          console.log(msg);
-        }
-      );
-    } else {
-      window.location = `${API_URL}login/facebook`;
-    }
-  };
-
-  handleAppleLoginClick = () => {
-    const intl = this.props.intl;
-    if (isIOS()) {
-      window.cordova.plugins.SignInWithApple.signin(
-        { requestedScopes: [0, 1] },
-        function(succ) {
-          window.location.hash = `#/login/apple/callback?${
-            succ.authorizationCode
-          }`;
-        },
-        function(err) {
-          alert(intl.formatMessage(messages.loginErrorAndroid));
-          console.error(err);
-        }
-      );
-      return;
-    }
-    window.location = `${API_URL}login/apple-web`;
-  };
-
   updateDialogStyle() {
     if (!(isAndroid() || isIOS())) return;
     const { isKeyboardOpen, keyboardHeight } = this.state.keyboard;
@@ -211,11 +139,16 @@ export class WelcomeScreen extends Component {
   }
 
   render() {
-    const { finishFirstVisit, onClose, classes } = this.props;
+    const { finishFirstVisit, onClose, classes, heading, text } = this.props;
     const { activeView, dialogWithKeyboardStyle } = this.state;
+    const isBrandedAuthScreen = Boolean(heading);
 
     return (
-      <div className={classes.WelcomeScreen}>
+      <div
+        className={`${classes.WelcomeScreen}${
+          isBrandedAuthScreen ? ' ControleTotalAuth__welcome' : ''
+        }`}
+      >
         <div className="WelcomeScreen__container">
           {onClose && (
             <IconButton label="close" onClick={onClose}>
@@ -223,9 +156,31 @@ export class WelcomeScreen extends Component {
             </IconButton>
           )}
           <div className="WelcomeScreen__logo">
-            <CboardLogo />
+            {isBrandedAuthScreen ? (
+              <div className="ControleTotalAuth__brand">
+                <p className="ControleTotalAuth__eyebrow">
+                  Comunicação alternativa
+                </p>
+                <h1>{heading}</h1>
+                <p className="ControleTotalAuth__description">
+                  Ferramenta para apoiar a comunicação com autonomia, no seu
+                  ritmo.
+                </p>
+              </div>
+            ) : (
+              <CboardLogo />
+            )}
           </div>
           <footer className="WelcomeScreen__footer">
+            {isBrandedAuthScreen && (
+              <div className="ControleTotalAuth__actionsIntro">
+                <p className="ControleTotalAuth__actionsEyebrow">
+                  Sua comunicação, sempre por perto
+                </p>
+                <h2>Bem-vindo ao Controle Total</h2>
+                <p>{text}</p>
+              </div>
+            )}
             <Button
               className="WelcomeScreen__button WelcomeScreen__button--login"
               variant="contained"
@@ -242,38 +197,6 @@ export class WelcomeScreen extends Component {
               <FormattedMessage {...messages.signUp} />
             </Button>
 
-            <div className="WelcomeScreen__button WelcomeScreen__button">
-              {!isElectron() && (
-                <GoogleLoginButton
-                  style={SocialBtnStyle}
-                  className="WelcomeScreen__button WelcomeScreen__button--google"
-                  onClick={this.handleGoogleLoginClick}
-                >
-                  <FormattedMessage {...messages.google} />
-                </GoogleLoginButton>
-              )}
-
-              {!isElectron() && (
-                <FacebookLoginButton
-                  style={SocialBtnStyle}
-                  className="WelcomeScreen__button WelcomeScreen__button--facebook"
-                  onClick={this.handleFacebookLoginClick}
-                >
-                  <FormattedMessage {...messages.facebook} />
-                </FacebookLoginButton>
-              )}
-
-              {!isAndroid() && !isElectron() && (
-                <AppleLoginButton
-                  style={SocialBtnStyle}
-                  className="WelcomeScreen__button WelcomeScreen__button--google"
-                  onClick={this.handleAppleLoginClick}
-                >
-                  <FormattedMessage {...messages.apple} />
-                </AppleLoginButton>
-              )}
-            </div>
-
             {!onClose && (
               <Button
                 className="WelcomeScreen__button WelcomeScreen__button--skip"
@@ -288,24 +211,26 @@ export class WelcomeScreen extends Component {
               </Button>
             )}
           </footer>
-          <div className="WelcomeScreen__links">
-            <Link
-              href="https://www.cboard.io/privacy/"
-              target="_blank"
-              rel="noopener noreferrer"
-              color="inherit"
-            >
-              <FormattedMessage {...messages.privacy} />
-            </Link>
-            <Link
-              href="https://www.cboard.io/terms-of-use/"
-              target="_blank"
-              rel="noopener noreferrer"
-              color="inherit"
-            >
-              <FormattedMessage {...messages.terms} />
-            </Link>
-          </div>
+          {!isBrandedAuthScreen && (
+            <div className="WelcomeScreen__links">
+              <Link
+                href="https://www.cboard.io/privacy/"
+                target="_blank"
+                rel="noopener noreferrer"
+                color="inherit"
+              >
+                <FormattedMessage {...messages.privacy} />
+              </Link>
+              <Link
+                href="https://www.cboard.io/terms-of-use/"
+                target="_blank"
+                rel="noopener noreferrer"
+                color="inherit"
+              >
+                <FormattedMessage {...messages.terms} />
+              </Link>
+            </div>
+          )}
         </div>
         <Login
           isDialogOpen={activeView === 'login'}

@@ -1,6 +1,5 @@
-import API from '../../../api';
 import { LOGIN_SUCCESS, LOGOUT } from './Login.constants';
-import { addBoards } from '../../Board/Board.actions';
+import { importBoards } from '../../Board/Board.actions';
 import {
   changeVoice,
   changePitch,
@@ -9,15 +8,21 @@ import {
   getVoices
 } from '../../../providers/SpeechProvider/SpeechProvider.actions';
 import {
-  disableTour,
   setUnloggedUserLocation,
-  updateUnloggedUserLocation,
   enableAllTours,
   updateNavigationSettings
 } from '../../App/App.actions';
 import { getVoiceURI } from '../../../i18n';
 import { isCordova, isElectron } from '../../../cordova-util';
 import tts from '../../../providers/SpeechProvider/tts';
+import {
+  loadUserBoardData,
+  saveUserBoardData
+} from '../../../services/userBoardData';
+import {
+  signInWithEmail,
+  signOutLocally
+} from '../../../services/supabaseAuth';
 
 export function loginSuccess(payload) {
   return dispatch => {
@@ -25,7 +30,7 @@ export function loginSuccess(payload) {
       type: LOGIN_SUCCESS,
       payload
     });
-    if (payload.isFirstLogin) firstLoginActions(dispatch, payload);
+    if (payload.isFirstLogin) dispatch(enableAllTours());
 
     if (isCordova() && !isElectron()) {
       try {
@@ -37,15 +42,6 @@ export function loginSuccess(payload) {
     if (!isCordova() && typeof window?.gtag === 'function')
       window.gtag('set', { user_id: payload.id });
   };
-}
-
-async function firstLoginActions(dispatch, payload) {
-  try {
-    await API.updateUser({ ...payload, isFirstLogin: false });
-  } catch (err) {
-    console.error(err);
-  }
-  dispatch(enableAllTours());
 }
 
 export function logout() {
@@ -61,9 +57,13 @@ export function logout() {
   }
 
   return async dispatch => {
+    try {
+      await signOutLocally();
+    } catch (error) {
+      console.warn('Supabase local sign-out could not complete:', error);
+    }
     dispatch(updateNavigationSettings({ improvePhraseActive: false }));
     dispatch(setUnloggedUserLocation(null));
-    dispatch(updateUnloggedUserLocation());
     dispatch(logoutSuccess());
   };
 }
@@ -74,7 +74,7 @@ function logoutSuccess() {
   };
 }
 
-export function login({ email, password, activatedData }, type = 'local') {
+export function login({ email, password }) {
   const setAVoice = async ({ loginData, dispatch, getState }) => {
     const elevenLabsApiKey = loginData?.settings?.speech?.elevenLabsApiKey;
 
@@ -156,69 +156,58 @@ export function login({ email, password, activatedData }, type = 'local') {
 
   return async (dispatch, getState) => {
     try {
-      const apiMethod = type === 'local' ? 'login' : 'oAuthLogin';
-      const loginData = activatedData
-        ? activatedData
-        : await API[apiMethod](email, password);
-      const { communicator, board } = getState();
-
-      const activeCommunicatorId = communicator.activeCommunicatorId;
-      let currentCommunicator = communicator.communicators.find(
-        communicator => communicator.id === activeCommunicatorId
+      const data = await signInWithEmail(email, password);
+      const { user } = data;
+      const remoteData = await loadUserBoardData(user.id);
+      const remoteCommunicators = [...remoteData.communicators].sort(
+        (first, second) =>
+          first.id === remoteData.activeCommunicatorId
+            ? 1
+            : second.id === remoteData.activeCommunicatorId
+            ? -1
+            : 0
       );
+      const currentBoards = getState().board.boards;
+      const mergedBoards = new Map(
+        currentBoards.map(board => [board.id, board])
+      );
+      remoteData.boards.forEach(board => mergedBoards.set(board.id, board));
+      const currentCommunicators = getState().communicator.communicators;
+      const mergedCommunicators = new Map(
+        currentCommunicators.map(communicator => [
+          communicator.id,
+          communicator
+        ])
+      );
+      remoteData.communicators.forEach(communicator =>
+        mergedCommunicators.set(communicator.id, communicator)
+      );
+      const activeCommunicatorId =
+        remoteData.activeCommunicatorId ||
+        getState().communicator.activeCommunicatorId;
 
-      if (loginData.communicators && loginData.communicators.length) {
-        const lastRemoteSavedCommunicatorIndex =
-          loginData.communicators.length - 1;
-        currentCommunicator =
-          loginData.communicators[lastRemoteSavedCommunicatorIndex]; //use the latest communicator
-      }
-
-      const localBoardsIds = [];
-      board.boards.forEach(board => {
-        if (currentCommunicator.boards.indexOf(board.id) >= 0) {
-          localBoardsIds.push(board.id);
-        }
+      await saveUserBoardData(user.id, {
+        boards: Array.from(mergedBoards.values()),
+        communicators: Array.from(mergedCommunicators.values()),
+        activeCommunicatorId
       });
+      dispatch(importBoards(Array.from(mergedBoards.values())));
 
-      const apiBoardsIds = currentCommunicator.boards.filter(
-        id => localBoardsIds.indexOf(id) < 0
-      );
+      const loginData = {
+        id: user.id,
+        email: user.email,
+        name: user.user_metadata?.name || '',
+        provider: 'supabase',
+        authProvider: 'supabase',
+        settings: {},
+        communicators: remoteCommunicators,
+        isFirstLogin: false
+      };
 
-      const apiBoards = await Promise.all(
-        apiBoardsIds
-          .map(async id => {
-            let board = null;
-            try {
-              board = await API.getBoard(id);
-            } catch (e) {}
-            return board;
-          })
-          .filter(b => b !== null)
-      );
-
-      dispatch(addBoards(apiBoards));
-      if (type === 'local') {
-        dispatch(
-          disableTour({
-            isRootBoardTourEnabled: false,
-            isUnlockedTourEnabled: false,
-            isSettingsTourEnabled: false,
-            isAnalyticsTourEnabled: false,
-            isSymbolSearchTourEnabled: false
-          })
-        );
-      }
       dispatch(loginSuccess(loginData));
       await setAVoice({ loginData, dispatch, getState });
     } catch (e) {
-      if (e.response != null) {
-        return Promise.reject(e.response.data);
-      }
-      var disonnected = {
-        message: 'Unable to contact server. Try in a moment'
-      };
-      return Promise.reject(disonnected);
+      return Promise.reject({ message: e.message });
     }
   };
 }
